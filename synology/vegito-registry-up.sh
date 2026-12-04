@@ -65,3 +65,28 @@ start_registry() {
 start_registry public 15000
 start_registry private 15001
 start_registry cache 15002
+
+for port in 15000 15001 15002; do
+    echo "=== Registry $port ==="
+
+    curl -sS -i "http://127.0.0.1:$port/v2/"
+
+    echo
+done
+
+for port in 15000 15001 15002; do
+    echo "=== Registry $port ==="
+
+    curl -sS "http://127.0.0.1:$port/v2/_catalog"
+
+    echo
+done
+
+for pid in $(pidof registry); do
+    echo "=== Registry PID $pid ==="
+
+    tr '\000' '\n' < "/proc/$pid/environ" |
+        grep -E '^REGISTRY_HTTP_|^REGISTRY_STORAGE_'
+
+    echo
+done
